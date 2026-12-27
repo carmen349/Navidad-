@@ -192,7 +192,7 @@
       overflow: hidden;
       background-color: #0d1117;
       background-repeat: no-repeat;
-      background-size: cover;
+      background-size: 100% 100%;
       background-position: center;
       user-select: none;
       -webkit-user-select: none;
@@ -201,8 +201,23 @@
     .tile {
       position: relative;
       border: 1px solid rgba(212, 175, 55, 0.35);
-      background-color: #141920;
-      background-image: linear-gradient(145deg, #1b222c, #11161d);
+      background: transparent;
+      color: transparent;
+      padding: 0;
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      touch-action: manipulation;
+      overflow: hidden;
+    }
+
+    .tile-cover {
+      position: absolute;
+      inset: 0;
+      background: #141920;
+      border: 1px solid rgba(212, 175, 55, 0.25);
       color: #d4af37;
       font-weight: 700;
       font-size: 0.85rem;
@@ -210,20 +225,15 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      touch-action: manipulation;
-      transition: opacity 0.25s ease;
+      z-index: 2;
     }
 
-    .tile.revealed {
-      background-color: transparent;
-      background-image: none;
-      border-color: rgba(255, 255, 255, 0.14);
-      color: transparent;
-      cursor: default;
+    .tile-cover.no-turn {
+      opacity: 0.92;
     }
 
-    .tile.no-turn {
-      opacity: 0.88;
+    .tile.revealed .tile-cover {
+      display: none;
     }
 
     .board.img-error::after {
@@ -238,6 +248,7 @@
       font-size: 0.82rem;
       text-align: center;
       pointer-events: none;
+      z-index: 5;
     }
 
     .modal-footer {
@@ -398,153 +409,41 @@
     };
 
     const DEFAULT_DAYS = [
-      {
-        day: "27 DIC",
-        unlockAt: "2026-12-27T00:00:00",
-        clue: "Hay un pack de dos partes en camino: 1) Te abriga y cubre en la sombra. 2) La otra… no sirve para nada, pero mezcla tu carácter con mi diplomacia. 😏"
-      },
-      {
-        day: "28 DIC",
-        unlockAt: "2026-12-28T00:00:00",
-        clue: "La primera parte llega antes de que se acabe el año. Es práctica, cómoda y sí sirve para algo (a diferencia de la segunda, que viene para juzgar). 😏"
-      },
-      {
-        day: "29 DIC",
-        unlockAt: "2026-12-29T00:00:00",
-        clue: "Se lleva puesta, pero no es un uniforme… aunque encaja perfectamente con tu actitud. El otro sigue ahí, juzgando en silencio. 😏"
-      },
-      {
-        day: "30 DIC",
-        unlockAt: "2026-12-30T00:00:00",
-        clue: "Hoy toca abrigarse en modo Eclipse. La segunda parte es pequeña, discreta y cabe en cualquier rincón… hasta que alguien se acerca más de la cuenta."
-      },
-      {
-        day: "31 DIC",
-        unlockAt: "2026-12-31T00:00:00",
-        clue: "Para cerrar el año, lo que viene en camino ya calienta motores 😇"
-      },
-      {
-        day: "01 ENE",
-        unlockAt: "2027-01-01T00:00:00",
-        clue: "Resaca emocional incluida, aunque el segundo regalo ya venía quemado de fábrica."
-      },
-      {
-        day: "02 ENE",
-        unlockAt: "2027-01-02T00:00:00",
-        clue: "No se lava, no se dobla y no sirve para salir a correr. Tampoco tiene paciencia."
-      },
-      {
-        day: "03 ENE",
-        unlockAt: "2027-01-03T00:00:00",
-        clue: "Tiene vocación de servicio público, pero cero ganas de atender al cliente."
-      },
-      {
-        day: "04 ENE",
-        unlockAt: "2027-01-04T00:00:00",
-        clue: "Ideal para desahogarse sin que nadie tenga que intervenir."
-      },
-      {
-        day: "05 ENE",
-        unlockAt: "2027-01-05T00:00:00",
-        clue: "Ni los Reyes Magos traen algo con tanta mala leche contenida."
-      },
-      {
-        day: "06 ENE",
-        unlockAt: "2027-01-06T00:00:00",
-        clue: "Impone autoridad por fuera, pero por dentro ya ha perdido la fe en la humanidad."
-      },
-      {
-        day: "07 ENE",
-        unlockAt: "2027-01-07T00:00:00",
-        clue: "A diferencia de mucha gente, solo hace su mejor truco cuando le tocas la cabeza."
-      },
-      {
-        day: "08 ENE",
-        unlockAt: "2027-01-08T00:00:00",
-        clue: "Es tu nuevo portavoz oficial para contestar correos o llamadas sin abrir la boca."
-      },
-      {
-        day: "09 ENE",
-        unlockAt: "2027-01-09T00:00:00",
-        clue: "Funciona mejor en silencios incómodos que en reuniones largas."
-      },
-      {
-        day: "10 ENE",
-        unlockAt: "2027-01-10T00:00:00",
-        clue: "Si se lo enseñas a alguien sin sentido del humor, se ofende."
-      },
-      {
-        day: "11 ENE",
-        unlockAt: "2027-01-11T00:00:00",
-        clue: "Viene con uniforme y una actitud muy poco colaboradora."
-      },
-      {
-        day: "12 ENE",
-        unlockAt: "2027-01-12T00:00:00",
-        clue: "Si ya ha llegado, hoy toca apretarle la cabeza; si no, está de camino con el mismo humor que tú."
-      },
-      {
-        day: "13 ENE",
-        unlockAt: "2027-01-13T00:00:00",
-        clue: "Sigue en tránsito. Claramente se ha parado a juzgar a los repartidores."
-      },
-      {
-        day: "14 ENE",
-        unlockAt: "2027-01-14T00:00:00",
-        clue: "Solo necesita un dedo para resumir toda tu filosofía de vida."
-      },
-      {
-        day: "15 ENE",
-        unlockAt: "2027-01-15T00:00:00",
-        clue: "Si el paquete tarda, es porque el muñeco está haciendo control de calidad por su cuenta."
-      },
-      {
-        day: "16 ENE",
-        unlockAt: "2027-01-16T00:00:00",
-        clue: "Entre el frío y la espera, ya viene entrenado para no sonreír ni en la foto."
-      },
-      {
-        day: "17 ENE",
-        unlockAt: "2027-01-17T00:00:00",
-        clue: "Cero noticias del mensajero: muy en personaje."
-      },
-      {
-        day: "18 ENE",
-        unlockAt: "2027-01-18T00:00:00",
-        clue: "Si lo adivinas antes de abrirlo, te mereces que te lo dedique él."
-      },
-      {
-        day: "19 ENE",
-        unlockAt: "2027-01-19T00:00:00",
-        clue: "Última recta (o penúltima, si la aduana tiene turno de tarde)."
-      },
-      {
-        day: "20 ENE",
-        unlockAt: "2027-01-20T00:00:00",
-        clue: "La paciencia es una virtud; él no la tiene, pero tú sí la estás demostrando."
-      },
-      {
-        day: "21 ENE",
-        unlockAt: "2027-01-21T00:00:00",
-        clue: "Casi listo para tomar posesión de su escritorio."
-      },
-      {
-        day: "22 ENE",
-        unlockAt: "2027-01-22T00:00:00",
-        clue: "Último ensayo mental antes de ver si levanta el dedo a la primera."
-      },
-      {
-        day: "23 ENE",
-        unlockAt: "2027-01-23T00:00:00",
-        clue: "Si llega hoy, ya no hay más pistas: habla el muñeco."
-      }
+      { day: "27 DIC", unlockAt: "2026-12-27T00:00:00", clue: "Hay un pack de dos partes en camino: 1) Te abriga y cubre en la sombra. 2) La otra… no sirve para nada, pero mezcla tu carácter con mi diplomacia. 😏" },
+      { day: "28 DIC", unlockAt: "2026-12-28T00:00:00", clue: "La primera parte llega antes de que se acabe el año. Es práctica, cómoda y sí sirve para algo (a diferencia de la segunda, que viene para juzgar). 😏" },
+      { day: "29 DIC", unlockAt: "2026-12-29T00:00:00", clue: "Se lleva puesta, pero no es un uniforme… aunque encaja perfectamente con tu actitud. El otro sigue ahí, juzgando en silencio. 😏" },
+      { day: "30 DIC", unlockAt: "2026-12-30T00:00:00", clue: "Hoy toca abrigarse en modo Eclipse. La segunda parte es pequeña, discreta y cabe en cualquier rincón… hasta que alguien se acerca más de la cuenta." },
+      { day: "31 DIC", unlockAt: "2026-12-31T00:00:00", clue: "Para cerrar el año, lo que viene en camino ya calienta motores 😇" },
+      { day: "01 ENE", unlockAt: "2027-01-01T00:00:00", clue: "Resaca emocional incluida, aunque el segundo regalo ya venía quemado de fábrica." },
+      { day: "02 ENE", unlockAt: "2027-01-02T00:00:00", clue: "No se lava, no se dobla y no sirve para salir a correr. Tampoco tiene paciencia." },
+      { day: "03 ENE", unlockAt: "2027-01-03T00:00:00", clue: "Tiene vocación de servicio público, pero cero ganas de atender al cliente." },
+      { day: "04 ENE", unlockAt: "2027-01-04T00:00:00", clue: "Ideal para desahogarse sin que nadie tenga que intervenir." },
+      { day: "05 ENE", unlockAt: "2027-01-05T00:00:00", clue: "Ni los Reyes Magos traen algo con tanta mala leche contenida." },
+      { day: "06 ENE", unlockAt: "2027-01-06T00:00:00", clue: "Impone autoridad por fuera, pero por dentro ya ha perdido la fe en la humanidad." },
+      { day: "07 ENE", unlockAt: "2027-01-07T00:00:00", clue: "A diferencia de mucha gente, solo hace su mejor truco cuando le tocas la cabeza." },
+      { day: "08 ENE", unlockAt: "2027-01-08T00:00:00", clue: "Es tu nuevo portavoz oficial para contestar correos o llamadas sin abrir la boca." },
+      { day: "09 ENE", unlockAt: "2027-01-09T00:00:00", clue: "Funciona mejor en silencios incómodos que en reuniones largas." },
+      { day: "10 ENE", unlockAt: "2027-01-10T00:00:00", clue: "Si se lo enseñas a alguien sin sentido del humor, se ofende." },
+      { day: "11 ENE", unlockAt: "2027-01-11T00:00:00", clue: "Viene con uniforme y una actitud muy poco colaboradora." },
+      { day: "12 ENE", unlockAt: "2027-01-12T00:00:00", clue: "Si ya ha llegado, hoy toca apretarle la cabeza; si no, está de camino con el mismo humor que tú." },
+      { day: "13 ENE", unlockAt: "2027-01-13T00:00:00", clue: "Sigue en tránsito. Claramente se ha parado a juzgar a los repartidores." },
+      { day: "14 ENE", unlockAt: "2027-01-14T00:00:00", clue: "Solo necesita un dedo para resumir toda tu filosofía de vida." },
+      { day: "15 ENE", unlockAt: "2027-01-15T00:00:00", clue: "Si el paquete tarda, es porque el muñeco está haciendo control de calidad por su cuenta." },
+      { day: "16 ENE", unlockAt: "2027-01-16T00:00:00", clue: "Entre el frío y la espera, ya viene entrenado para no sonreír ni en la foto." },
+      { day: "17 ENE", unlockAt: "2027-01-17T00:00:00", clue: "Cero noticias del mensajero: muy en personaje." },
+      { day: "18 ENE", unlockAt: "2027-01-18T00:00:00", clue: "Si lo adivinas antes de abrirlo, te mereces que te lo dedique él." },
+      { day: "19 ENE", unlockAt: "2027-01-19T00:00:00", clue: "Última recta (o penúltima, si la aduana tiene turno de tarde)." },
+      { day: "20 ENE", unlockAt: "2027-01-20T00:00:00", clue: "La paciencia es una virtud; él no la tiene, pero tú sí la estás demostrando." },
+      { day: "21 ENE", unlockAt: "2027-01-21T00:00:00", clue: "Casi listo para tomar posesión de su escritorio." },
+      { day: "22 ENE", unlockAt: "2027-01-22T00:00:00", clue: "Último ensayo mental antes de ver si levanta el dedo a la primera." },
+      { day: "23 ENE", unlockAt: "2027-01-23T00:00:00", clue: "Si llega hoy, ya no hay más pistas: habla el muñeco." }
     ];
 
-    const STORAGE_PIECES = "navidad_revealed_pieces_v2";
-    const STORAGE_DAILY_POOL = "navidad_daily_random_pool_v2";
-    const STORAGE_OVERRIDE = "navidad_override_part2_v2";
-    const STORAGE_BONUS = "navidad_bonus_reveals_v2";
-    const STORAGE_CLUES = "navidad_custom_clues_v2";
+    const STORAGE_PIECES = "navidad_revealed_pieces_v3";
+    const STORAGE_DAILY_POOL = "navidad_daily_random_pool_v3";
+    const STORAGE_OVERRIDE = "navidad_override_part2_v3";
+    const STORAGE_BONUS = "navidad_bonus_reveals_v3";
+    const STORAGE_CLUES = "navidad_custom_clues_v3";
 
     let DAYS = JSON.parse(localStorage.getItem(STORAGE_CLUES) || "null") || DEFAULT_DAYS.map((d) => ({ ...d }));
     let revealedPieces = JSON.parse(localStorage.getItem(STORAGE_PIECES) || '{"part1":[],"part2":[]}');
@@ -556,8 +455,7 @@
     let adminPuzzleKey = "part1";
 
     function isUnlockedAt(isoLocal) {
-      const target = new Date(isoLocal).getTime();
-      return Date.now() >= target;
+      return Date.now() >= new Date(isoLocal).getTime();
     }
 
     function isPuzzleUnlocked(key) {
@@ -608,9 +506,7 @@
     }
 
     function getAllowedTapQuota(key) {
-      const base = getUnlockedDaysCount(key);
-      const extra = bonusReveals[key] || 0;
-      return base + extra;
+      return getUnlockedDaysCount(key) + (bonusReveals[key] || 0);
     }
 
     function updatePuzzleButtons() {
@@ -619,9 +515,7 @@
       const unlocked = isPuzzleUnlocked("part2");
       btn2.disabled = !unlocked;
       btn2.style.opacity = unlocked ? "1" : "0.55";
-      btn2.textContent = unlocked
-        ? "Puzle 2 (30 piezas)"
-        : "Puzle 2 · Bloqueado hasta 01 ENE 00:00";
+      btn2.textContent = unlocked ? "Puzle 2 (30 piezas)" : "Puzle 2 · Bloqueado hasta 01 ENE 00:00";
 
       const p1Done = (revealedPieces.part1 || []).length;
       const p1Base = getUnlockedDaysCount("part1");
@@ -635,18 +529,15 @@
     function renderCalendar() {
       const grid = document.getElementById("calendarGrid");
       grid.innerHTML = "";
-
       DAYS.forEach((item) => {
         const unlocked = isUnlockedAt(item.unlockAt);
         const card = document.createElement("article");
         card.className = `card ${unlocked ? "unlocked" : ""}`;
         card.innerHTML = `
           <div class="day">${item.day}</div>
-          ${
-            unlocked
-              ? `<div class="clue">${item.clue}</div>`
-              : `<div class="locked-msg">Bloqueado hasta ${item.unlockAt.replace("T", " ").slice(0, 16)}</div>`
-          }
+          ${unlocked
+            ? `<div class="clue">${item.clue}</div>`
+            : `<div class="locked-msg">Bloqueado hasta ${item.unlockAt.replace("T", " ").slice(0, 16)}</div>`}
         `;
         grid.appendChild(card);
       });
@@ -661,7 +552,6 @@
         alert("El Puzle 2 está bloqueado hasta el 1 de enero de 2027 a las 00:00.");
         return;
       }
-
       syncDailyRandomReveals();
       currentPuzzleKey = key;
       const cfg = PUZZLES[key];
@@ -701,13 +591,17 @@
 
       for (let i = 0; i < total; i++) {
         const isRevealed = doneList.includes(i);
-        const tile = document.createElement("button");
-        tile.type = "button";
-        tile.className = `tile ${isRevealed ? "revealed" : ""} ${!isRevealed && !canTapMore ? "no-turn" : ""}`;
-        tile.textContent = isRevealed ? "" : String(i + 1);
-        tile.setAttribute("aria-label", isRevealed ? `Pieza ${i + 1} destapada` : `Girar pieza ${i + 1}`);
+        const tile = document.createElement("div");
+        tile.className = `tile ${isRevealed ? "revealed" : ""}`;
+
         if (!isRevealed) {
-          tile.addEventListener("click", () => handleTileTap(i));
+          const cover = document.createElement("button");
+          cover.type = "button";
+          cover.className = `tile-cover ${!canTapMore ? "no-turn" : ""}`;
+          cover.textContent = String(i + 1);
+          cover.setAttribute("aria-label", `Girar pieza ${i + 1}`);
+          cover.addEventListener("click", () => handleTileTap(i));
+          tile.appendChild(cover);
         }
         board.appendChild(tile);
       }
@@ -758,33 +652,23 @@
       const done = revealedPieces[currentPuzzleKey] || [];
       let nextPiece = null;
       for (let i = 0; i < total; i++) {
-        if (!done.includes(i)) {
-          nextPiece = i + 1;
-          break;
-        }
+        if (!done.includes(i)) { nextPiece = i + 1; break; }
       }
       const msg = nextPiece
         ? `Hola, me he portado bien 😇 ¿Me das permiso para girar otra pieza (ej. ${nextPiece}) de "${cfg.title}"?`
         : `¡Ya he destapado todas las piezas de "${cfg.title}"!`;
-
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(msg).catch(() => {});
       }
       document.getElementById("puzzleStatus").textContent = `Copiado: ${msg}`;
     }
 
-    /* Modo editor / Control Carmen */
-    function openAdminModal() {
-      document.getElementById("adminModal").classList.add("open");
-    }
-
-    function closeAdminModal() {
-      document.getElementById("adminModal").classList.remove("open");
-    }
+    /* Modo editor */
+    function openAdminModal() { document.getElementById("adminModal").classList.add("open"); }
+    function closeAdminModal() { document.getElementById("adminModal").classList.remove("open"); }
 
     function unlockAdmin() {
-      const pin = document.getElementById("adminPin").value.trim();
-      if (pin !== ADMIN_PIN) {
+      if (document.getElementById("adminPin").value.trim() !== ADMIN_PIN) {
         alert("Contraseña incorrecta.");
         return;
       }
@@ -796,8 +680,7 @@
     }
 
     function updateOverrideButtonText() {
-      const btn = document.getElementById("overrideBtn");
-      btn.textContent = overridePart2
+      document.getElementById("overrideBtn").textContent = overridePart2
         ? "Puzle 2: FORZADO ABIERTO (pulsar para bloquear hasta 01 ENE)"
         : "Puzle 2: BLOQUEADO hasta 01 ENE (pulsar para abrir ya)";
     }
@@ -827,10 +710,9 @@
     }
 
     function updateAdminBonusLabel() {
-      const el = document.getElementById("adminBonusInfo");
-      if (!el) return;
       const label = adminPuzzleKey === "part1" ? "Puzle 1" : "Puzle 2";
-      el.textContent = `Permisos extra activos en ${label}: ${bonusReveals[adminPuzzleKey] || 0}`;
+      document.getElementById("adminBonusInfo").textContent =
+        `Permisos extra activos en ${label}: ${bonusReveals[adminPuzzleKey] || 0}`;
     }
 
     function switchAdminPuzzle(key) {
@@ -845,7 +727,6 @@
       const done = revealedPieces[adminPuzzleKey] || [];
       const box = document.getElementById("pieceChecklist");
       box.innerHTML = "";
-
       for (let i = 0; i < total; i++) {
         const active = done.includes(i);
         const b = document.createElement("button");
@@ -857,8 +738,7 @@
         b.onclick = () => {
           const arr = revealedPieces[adminPuzzleKey] || [];
           const idx = arr.indexOf(i);
-          if (idx >= 0) arr.splice(idx, 1);
-          else arr.push(i);
+          if (idx >= 0) arr.splice(idx, 1); else arr.push(i);
           revealedPieces[adminPuzzleKey] = arr;
           savePieces();
           renderAdminChecklist();
@@ -870,8 +750,7 @@
     }
 
     function revealAllCurrentAdmin() {
-      const cfg = PUZZLES[adminPuzzleKey];
-      const total = cfg.rows * cfg.cols;
+      const total = PUZZLES[adminPuzzleKey].rows * PUZZLES[adminPuzzleKey].cols;
       revealedPieces[adminPuzzleKey] = Array.from({ length: total }, (_, i) => i);
       savePieces();
       renderAdminChecklist();
@@ -889,23 +768,18 @@
 
     function populateClueEditor() {
       const sel = document.getElementById("clueDaySelect");
-      if (!sel) return;
       sel.innerHTML = DAYS.map((d, i) => `<option value="${i}">${d.day}</option>`).join("");
       loadClueIntoEditor();
     }
 
     function loadClueIntoEditor() {
       const sel = document.getElementById("clueDaySelect");
-      const inp = document.getElementById("clueEditorInput");
-      if (!sel || !inp) return;
-      inp.value = DAYS[Number(sel.value)].clue;
+      document.getElementById("clueEditorInput").value = DAYS[Number(sel.value)].clue;
     }
 
     function saveClueEdit() {
-      const sel = document.getElementById("clueDaySelect");
-      const inp = document.getElementById("clueEditorInput");
-      const idx = Number(sel.value);
-      DAYS[idx].clue = inp.value.trim();
+      const idx = Number(document.getElementById("clueDaySelect").value);
+      DAYS[idx].clue = document.getElementById("clueEditorInput").value.trim();
       localStorage.setItem(STORAGE_CLUES, JSON.stringify(DAYS));
       renderCalendar();
     }
@@ -917,7 +791,7 @@
       loadClueIntoEditor();
     }
 
-    /* Enlace para WhatsApp */
+    /* Enlace WhatsApp */
     function encodeBase64Url(str) {
       const bytes = new TextEncoder().encode(str);
       let bin = "";
@@ -935,27 +809,15 @@
     }
 
     function buildWhatsAppShareUrl() {
-      const payload = {
-        p: revealedPieces,
-        r: randomPool,
-        o: overridePart2 ? 1 : 0,
-        b: bonusReveals,
-        c: DAYS.map((d) => d.clue)
-      };
-      const encoded = encodeBase64Url(JSON.stringify(payload));
-      const baseUrl = `${window.location.origin}${window.location.pathname}`;
-      return `${baseUrl}?cfg=${encoded}`;
+      const payload = { p: revealedPieces, r: randomPool, o: overridePart2 ? 1 : 0, b: bonusReveals, c: DAYS.map((d) => d.clue) };
+      return `${window.location.origin}${window.location.pathname}?cfg=${encodeBase64Url(JSON.stringify(payload))}`;
     }
 
     async function copyWhatsAppLink() {
       const url = buildWhatsAppShareUrl();
-      const out = document.getElementById("shareLinkOutput");
-      if (out) out.value = url;
-
+      document.getElementById("shareLinkOutput").value = url;
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(url);
-        }
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(url);
         alert("Enlace copiado. Pégalo directo en WhatsApp.");
       } catch {
         alert("Enlace generado abajo: mantén pulsado para copiarlo.");
@@ -963,24 +825,16 @@
     }
 
     function applyStateFromUrl() {
-      const params = new URLSearchParams(window.location.search);
-      const cfg = params.get("cfg");
+      const cfg = new URLSearchParams(window.location.search).get("cfg");
       if (!cfg) return;
-
       try {
         const data = JSON.parse(decodeBase64Url(cfg));
         if (data.p && typeof data.p === "object") {
-          revealedPieces = {
-            part1: Array.isArray(data.p.part1) ? data.p.part1 : [],
-            part2: Array.isArray(data.p.part2) ? data.p.part2 : []
-          };
+          revealedPieces = { part1: data.p.part1 || [], part2: data.p.part2 || [] };
           savePieces();
         }
         if (data.r && typeof data.r === "object") {
-          randomPool = {
-            part1: Array.isArray(data.r.part1) ? data.r.part1 : [],
-            part2: Array.isArray(data.r.part2) ? data.r.part2 : []
-          };
+          randomPool = { part1: data.r.part1 || [], part2: data.r.part2 || [] };
           localStorage.setItem(STORAGE_DAILY_POOL, JSON.stringify(randomPool));
         }
         if (typeof data.o !== "undefined") {
@@ -988,10 +842,7 @@
           localStorage.setItem(STORAGE_OVERRIDE, JSON.stringify(overridePart2));
         }
         if (data.b && typeof data.b === "object") {
-          bonusReveals = {
-            part1: Number(data.b.part1) || 0,
-            part2: Number(data.b.part2) || 0
-          };
+          bonusReveals = { part1: Number(data.b.part1) || 0, part2: Number(data.b.part2) || 0 };
           localStorage.setItem(STORAGE_BONUS, JSON.stringify(bonusReveals));
         }
         if (Array.isArray(data.c)) {
@@ -999,9 +850,7 @@
           localStorage.setItem(STORAGE_CLUES, JSON.stringify(DAYS));
         }
         window.history.replaceState({}, document.title, window.location.pathname);
-      } catch {
-        // Si el enlace viene cortado, se ignora sin romper la web
-      }
+      } catch {}
     }
 
     applyStateFromUrl();
@@ -1013,5 +862,6 @@
   </script>
 </body>
 </html>
+
 
 
