@@ -200,8 +200,9 @@
 
     .tile {
       position: relative;
-      border: 1px solid rgba(212, 175, 55, 0.3);
-      background: linear-gradient(145deg, #232a34, #141920);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background-color: #141920;
+      background-image: linear-gradient(145deg, #1b222c, #11161d);
       color: #d4af37;
       font-weight: 700;
       font-size: 0.85rem;
@@ -214,14 +215,15 @@
     }
 
     .tile.revealed {
-      background: transparent;
+      background-color: transparent;
+      background-image: none;
       border-color: rgba(255, 255, 255, 0.14);
       color: transparent;
       cursor: default;
     }
 
     .tile.no-turn {
-      opacity: 0.72;
+      opacity: 0.88;
     }
 
     .board.img-error::after {
@@ -379,7 +381,7 @@
       part1: {
         title: "Puzle 1 · Primera Parte (27–30 DIC)",
         rows: 4,
-        cols: 4, // 16 piezas (> 4 días)
+        cols: 4,
         image: "./IMG_3671.jpeg",
         dayIndices: [0, 1, 2, 3],
         reward: "¡Pista completa! Sudadera negra de media cremallera."
@@ -387,7 +389,7 @@
       part2: {
         title: "Puzle 2 · Segunda Parte (01–23 ENE)",
         rows: 6,
-        cols: 5, // 30 piezas
+        cols: 5,
         image: "./IMG_3652.jpeg",
         unlockAt: "2027-01-01T00:00:00",
         dayIndices: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27],
