@@ -23,16 +23,16 @@
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       padding: 16px;
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
       line-height: 1.45;
     }
 
     header {
       text-align: center;
-      padding: 18px 12px 22px;
+      padding: 18px 12px 20px;
       border-bottom: 1px solid #30363d;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     h1 {
@@ -50,7 +50,21 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 10px;
+    }
+
+    .admin-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .quota-pill {
+      font-size: 0.84rem;
+      color: var(--text-muted);
     }
 
     button {
@@ -65,8 +79,9 @@
       transition: transform 0.1s ease, background 0.15s ease;
     }
 
-    button:hover { background: #2b313b; }
-    button:active { transform: scale(0.98); }
+    button:hover:not(:disabled) { background: #2b313b; }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { cursor: not-allowed; }
 
     button.primary {
       background: var(--border-accent);
@@ -76,7 +91,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
       gap: 12px;
     }
 
@@ -105,7 +120,7 @@
     .clue {
       font-size: 0.9rem;
       color: var(--text-main);
-      min-height: 40px;
+      min-height: 44px;
     }
 
     .locked-msg {
@@ -114,11 +129,11 @@
       font-style: italic;
     }
 
-    /* Modal Puzle */
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.85);
       display: none;
       align-items: center;
       justify-content: center;
@@ -130,7 +145,7 @@
 
     .modal {
       width: 100%;
-      max-width: 460px;
+      max-width: 500px;
       background: var(--card-bg);
       border: 1px solid var(--border-accent);
       border-radius: 14px;
@@ -158,6 +173,7 @@
       border-radius: 8px;
       border-color: #484f58;
       background: #0d1117;
+      font-size: 0.85rem;
     }
 
     .modal-help {
@@ -167,38 +183,59 @@
     }
 
     .board {
+      position: relative;
       display: grid;
       width: 100%;
       aspect-ratio: 1 / 1;
       border: 2px solid var(--border-accent);
       border-radius: 8px;
       overflow: hidden;
-      background: #0d1117;
+      background-color: #0d1117;
+      background-repeat: no-repeat;
+      background-size: cover;
+      background-position: center;
       user-select: none;
       -webkit-user-select: none;
     }
 
     .tile {
       position: relative;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background-repeat: no-repeat;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .tile.selected {
-      outline: 3px solid #f2cc60;
-      z-index: 2;
-    }
-
-    .tile.fallback {
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      background: linear-gradient(145deg, #232a34, #141920);
+      color: #d4af37;
+      font-weight: 700;
+      font-size: 0.85rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #1f2937;
-      color: #e5e7eb;
-      font-weight: 700;
-      font-size: 0.95rem;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: opacity 0.25s ease;
+    }
+
+    .tile.revealed {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.14);
+      color: transparent;
+      cursor: default;
+    }
+
+    .tile.no-turn {
+      opacity: 0.72;
+    }
+
+    .board.img-error::after {
+      content: "No se pudo cargar la imagen local del puzle";
+      position: absolute;
+      inset: auto 10px 10px 10px;
+      background: rgba(13, 17, 23, 0.92);
+      color: #f85149;
+      border: 1px solid #f85149;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.82rem;
+      text-align: center;
+      pointer-events: none;
     }
 
     .modal-footer {
@@ -210,232 +247,769 @@
 
     .status {
       margin-top: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       color: #56d364;
       min-height: 20px;
+      word-break: break-word;
+    }
+
+    .admin-section {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .piece-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .editor-box {
+      border-top: 1px solid #30363d;
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    select, textarea, input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #484f58;
+      background: #0d1117;
+      color: #f0f6fc;
+      font-family: inherit;
+      font-size: 0.88rem;
     }
   </style>
 </head>
 <body>
   <header>
     <h1>Calendario de Pistas</h1>
-    <p class="subtitle">Desbloquea cada día y resuelve los dos puzles para descubrir los regalos.</p>
+    <p class="subtitle">Desbloqueo diario a las 00:00 · 1 pieza aleatoria por día · Más piezas que días.</p>
   </header>
 
   <section class="puzzles-bar">
-    <button type="button" onclick="openPuzzle('part1')">Puzle 1 (27–30 DIC · 16 piezas)</button>
-    <button type="button" onclick="openPuzzle('part2')">Puzle 2 (31 DIC–ENE · 30 piezas)</button>
+    <button type="button" onclick="openPuzzle('part1')">Puzle 1 (16 piezas)</button>
+    <button type="button" id="btnPart2" onclick="openPuzzle('part2')">Puzle 2 (30 piezas)</button>
   </section>
+
+  <div class="admin-row">
+    <span class="quota-pill" id="headerQuotaInfo"></span>
+    <button type="button" class="close-btn" onclick="openAdminModal()">Modo editor</button>
+  </div>
 
   <main class="grid" id="calendarGrid"></main>
 
+  <!-- Modal Puzle de destape -->
   <div class="modal-backdrop" id="puzzleModal" role="dialog" aria-modal="true">
     <div class="modal">
       <div class="modal-head">
         <div class="modal-title" id="puzzleTitle">Puzle</div>
         <button type="button" class="close-btn" onclick="closePuzzle()">✕</button>
       </div>
-      <p class="modal-help" id="puzzleHelp">
-        Toca dos piezas para intercambiarlas y recomponer la imagen.
-      </p>
+      <p class="modal-help" id="puzzleHelp"></p>
       <div class="board" id="puzzleBoard"></div>
       <div class="status" id="puzzleStatus"></div>
       <div class="modal-footer">
-        <button type="button" class="primary" onclick="shuffleCurrentPuzzle()">Mezclar de nuevo</button>
+        <button type="button" class="primary" onclick="requestExtraPiece()">Solicitar pieza</button>
         <button type="button" onclick="closePuzzle()">Cerrar</button>
       </div>
     </div>
   </div>
 
+  <!-- Modal Editor / Control Carmen -->
+  <div class="modal-backdrop" id="adminModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Modo editor • Carmen</div>
+        <button type="button" class="close-btn" onclick="closeAdminModal()">✕</button>
+      </div>
+      <p class="modal-help">
+        Introduce la contraseña para dar permiso de pieza extra, abrir el Puzle 2 antes del 1 de enero, editar pistas o generar enlace para WhatsApp.
+      </p>
+
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <input id="adminPin" type="password" placeholder="Contraseña" />
+        <button type="button" class="primary" onclick="unlockAdmin()">Entrar</button>
+      </div>
+
+      <div class="admin-section" id="adminControls">
+        <button type="button" id="overrideBtn" onclick="toggleOverridePart2()"></button>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="primary" onclick="grantBonusPiece()">Dar permiso +1 pieza</button>
+          <button type="button" onclick="resetBonusPieces()">Quitar extras</button>
+        </div>
+        <div class="modal-help" id="adminBonusInfo" style="margin:0;"></div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" onclick="switchAdminPuzzle('part1')">Piezas Puzle 1</button>
+          <button type="button" onclick="switchAdminPuzzle('part2')">Piezas Puzle 2</button>
+          <button type="button" onclick="revealAllCurrentAdmin()">Destapar todas</button>
+          <button type="button" onclick="resetCurrentAdmin()">Tapar todas</button>
+        </div>
+        <div class="piece-grid" id="pieceChecklist"></div>
+
+        <div class="editor-box">
+          <label for="clueDaySelect" style="font-size:0.85rem; color:#8b949e;">Editar pista del calendario:</label>
+          <select id="clueDaySelect" onchange="loadClueIntoEditor()"></select>
+          <textarea id="clueEditorInput" rows="2"></textarea>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" onclick="saveClueEdit()">Guardar pista</button>
+            <button type="button" onclick="restoreDefaultClues()">Restaurar pistas</button>
+          </div>
+        </div>
+
+        <div class="editor-box">
+          <button type="button" class="primary" onclick="copyWhatsAppLink()">Generar y copiar enlace de WhatsApp</button>
+          <input id="shareLinkOutput" type="text" readonly placeholder="Aquí aparecerá el enlace listo para WhatsApp" />
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const ADMIN_PIN = "martices";
+
     const PUZZLES = {
       part1: {
-        title: "Puzle: Primera Parte (27–30 DIC)",
+        title: "Puzle 1 · Primera Parte (27–30 DIC)",
         rows: 4,
-        cols: 4,
+        cols: 4, // 16 piezas (> 4 días)
         image: "./IMG_3671.jpeg",
-        reward: "¡Pista desbloqueada! Sudadera negra de media cremallera."
+        dayIndices: [0, 1, 2, 3],
+        reward: "¡Pista completa! Sudadera negra de media cremallera."
       },
       part2: {
-        title: "Puzle: Segunda Parte (31 DIC–ENE)",
+        title: "Puzle 2 · Segunda Parte (01–23 ENE)",
         rows: 6,
-        cols: 5,
+        cols: 5, // 30 piezas
         image: "./IMG_3652.jpeg",
-        reward: "¡Pista desbloqueada! Sorpresa final completada."
+        unlockAt: "2027-01-01T00:00:00",
+        dayIndices: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27],
+        reward: "¡Pista completa! Sorpresa final desvelada."
       }
     };
 
-    const DAYS = [
-      { day: "27 DIC", unlock: "2026-12-27", clue: "Primera pista: algo que abriga con media cremallera." },
-      { day: "28 DIC", unlock: "2026-12-28", clue: "Segunda pista: negro mate y detalles discretos." },
-      { day: "29 DIC", unlock: "2026-12-29", clue: "Tercera pista: resuelve el Puzle 1 para confirmarlo." },
-      { day: "30 DIC", unlock: "2026-12-30", clue: "Cuarta pista: cierre de la primera tanda." },
-      { day: "31 DIC", unlock: "2026-12-31", clue: "Quinta pista: arranca el tramo de Nochevieja." },
-      { day: "01 ENE", unlock: "2027-01-01", clue: "Sexta pista: el Puzle 2 guarda la última revelación." }
+    const DEFAULT_DAYS = [
+      {
+        day: "27 DIC",
+        unlockAt: "2026-12-27T00:00:00",
+        clue: "Hay un pack de dos partes en camino: 1) Te abriga y cubre en la sombra. 2) La otra… no sirve para nada, pero mezcla tu carácter con mi diplomacia. 😏"
+      },
+      {
+        day: "28 DIC",
+        unlockAt: "2026-12-28T00:00:00",
+        clue: "La primera parte llega antes de que se acabe el año. Es práctica, cómoda y sí sirve para algo (a diferencia de la segunda, que viene para juzgar). 😏"
+      },
+      {
+        day: "29 DIC",
+        unlockAt: "2026-12-29T00:00:00",
+        clue: "Se lleva puesta, pero no es un uniforme… aunque encaja perfectamente con tu actitud. El otro sigue ahí, juzgando en silencio. 😏"
+      },
+      {
+        day: "30 DIC",
+        unlockAt: "2026-12-30T00:00:00",
+        clue: "Hoy toca abrigarse en modo Eclipse. La segunda parte es pequeña, discreta y cabe en cualquier rincón… hasta que alguien se acerca más de la cuenta."
+      },
+      {
+        day: "31 DIC",
+        unlockAt: "2026-12-31T00:00:00",
+        clue: "Para cerrar el año, lo que viene en camino ya calienta motores 😇"
+      },
+      {
+        day: "01 ENE",
+        unlockAt: "2027-01-01T00:00:00",
+        clue: "Resaca emocional incluida, aunque el segundo regalo ya venía quemado de fábrica."
+      },
+      {
+        day: "02 ENE",
+        unlockAt: "2027-01-02T00:00:00",
+        clue: "No se lava, no se dobla y no sirve para salir a correr. Tampoco tiene paciencia."
+      },
+      {
+        day: "03 ENE",
+        unlockAt: "2027-01-03T00:00:00",
+        clue: "Tiene vocación de servicio público, pero cero ganas de atender al cliente."
+      },
+      {
+        day: "04 ENE",
+        unlockAt: "2027-01-04T00:00:00",
+        clue: "Ideal para desahogarse sin que nadie tenga que intervenir."
+      },
+      {
+        day: "05 ENE",
+        unlockAt: "2027-01-05T00:00:00",
+        clue: "Ni los Reyes Magos traen algo con tanta mala leche contenida."
+      },
+      {
+        day: "06 ENE",
+        unlockAt: "2027-01-06T00:00:00",
+        clue: "Impone autoridad por fuera, pero por dentro ya ha perdido la fe en la humanidad."
+      },
+      {
+        day: "07 ENE",
+        unlockAt: "2027-01-07T00:00:00",
+        clue: "A diferencia de mucha gente, solo hace su mejor truco cuando le tocas la cabeza."
+      },
+      {
+        day: "08 ENE",
+        unlockAt: "2027-01-08T00:00:00",
+        clue: "Es tu nuevo portavoz oficial para contestar correos o llamadas sin abrir la boca."
+      },
+      {
+        day: "09 ENE",
+        unlockAt: "2027-01-09T00:00:00",
+        clue: "Funciona mejor en silencios incómodos que en reuniones largas."
+      },
+      {
+        day: "10 ENE",
+        unlockAt: "2027-01-10T00:00:00",
+        clue: "Si se lo enseñas a alguien sin sentido del humor, se ofende."
+      },
+      {
+        day: "11 ENE",
+        unlockAt: "2027-01-11T00:00:00",
+        clue: "Viene con uniforme y una actitud muy poco colaboradora."
+      },
+      {
+        day: "12 ENE",
+        unlockAt: "2027-01-12T00:00:00",
+        clue: "Si ya ha llegado, hoy toca apretarle la cabeza; si no, está de camino con el mismo humor que tú."
+      },
+      {
+        day: "13 ENE",
+        unlockAt: "2027-01-13T00:00:00",
+        clue: "Sigue en tránsito. Claramente se ha parado a juzgar a los repartidores."
+      },
+      {
+        day: "14 ENE",
+        unlockAt: "2027-01-14T00:00:00",
+        clue: "Solo necesita un dedo para resumir toda tu filosofía de vida."
+      },
+      {
+        day: "15 ENE",
+        unlockAt: "2027-01-15T00:00:00",
+        clue: "Si el paquete tarda, es porque el muñeco está haciendo control de calidad por su cuenta."
+      },
+      {
+        day: "16 ENE",
+        unlockAt: "2027-01-16T00:00:00",
+        clue: "Entre el frío y la espera, ya viene entrenado para no sonreír ni en la foto."
+      },
+      {
+        day: "17 ENE",
+        unlockAt: "2027-01-17T00:00:00",
+        clue: "Cero noticias del mensajero: muy en personaje."
+      },
+      {
+        day: "18 ENE",
+        unlockAt: "2027-01-18T00:00:00",
+        clue: "Si lo adivinas antes de abrirlo, te mereces que te lo dedique él."
+      },
+      {
+        day: "19 ENE",
+        unlockAt: "2027-01-19T00:00:00",
+        clue: "Última recta (o penúltima, si la aduana tiene turno de tarde)."
+      },
+      {
+        day: "20 ENE",
+        unlockAt: "2027-01-20T00:00:00",
+        clue: "La paciencia es una virtud; él no la tiene, pero tú sí la estás demostrando."
+      },
+      {
+        day: "21 ENE",
+        unlockAt: "2027-01-21T00:00:00",
+        clue: "Casi listo para tomar posesión de su escritorio."
+      },
+      {
+        day: "22 ENE",
+        unlockAt: "2027-01-22T00:00:00",
+        clue: "Último ensayo mental antes de ver si levanta el dedo a la primera."
+      },
+      {
+        day: "23 ENE",
+        unlockAt: "2027-01-23T00:00:00",
+        clue: "Si llega hoy, ya no hay más pistas: habla el muñeco."
+      }
     ];
 
-    const STORAGE_KEY = "navidad_unlocked_days_v1";
-    let unlockedExtra = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const STORAGE_PIECES = "navidad_revealed_pieces_v2";
+    const STORAGE_DAILY_POOL = "navidad_daily_random_pool_v2";
+    const STORAGE_OVERRIDE = "navidad_override_part2_v2";
+    const STORAGE_BONUS = "navidad_bonus_reveals_v2";
+    const STORAGE_CLUES = "navidad_custom_clues_v2";
 
-    function todayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+    let DAYS = JSON.parse(localStorage.getItem(STORAGE_CLUES) || "null") || DEFAULT_DAYS.map((d) => ({ ...d }));
+    let revealedPieces = JSON.parse(localStorage.getItem(STORAGE_PIECES) || '{"part1":[],"part2":[]}');
+    let randomPool = JSON.parse(localStorage.getItem(STORAGE_DAILY_POOL) || '{"part1":[],"part2":[]}');
+    let overridePart2 = JSON.parse(localStorage.getItem(STORAGE_OVERRIDE) || "false");
+    let bonusReveals = JSON.parse(localStorage.getItem(STORAGE_BONUS) || '{"part1":0,"part2":0}');
+
+    let currentPuzzleKey = null;
+    let adminPuzzleKey = "part1";
+
+    function isUnlockedAt(isoLocal) {
+      const target = new Date(isoLocal).getTime();
+      return Date.now() >= target;
+    }
+
+    function isPuzzleUnlocked(key) {
+      if (key !== "part2") return true;
+      if (overridePart2) return true;
+      return isUnlockedAt(PUZZLES.part2.unlockAt);
+    }
+
+    function getUnlockedDaysCount(key) {
+      const cfg = PUZZLES[key];
+      return cfg.dayIndices.filter((idx) => DAYS[idx] && isUnlockedAt(DAYS[idx].unlockAt)).length;
+    }
+
+    function ensureRandomPool(key) {
+      const cfg = PUZZLES[key];
+      const total = cfg.rows * cfg.cols;
+      let pool = Array.isArray(randomPool[key]) ? [...randomPool[key]] : [];
+      const valid = pool.filter((n) => Number.isInteger(n) && n >= 0 && n < total);
+      if (valid.length !== total) {
+        const arr = Array.from({ length: total }, (_, i) => i);
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        randomPool[key] = arr;
+        localStorage.setItem(STORAGE_DAILY_POOL, JSON.stringify(randomPool));
+      }
+      return randomPool[key];
+    }
+
+    function syncDailyRandomReveals() {
+      ["part1", "part2"].forEach((key) => {
+        if (!isPuzzleUnlocked(key)) return;
+        const cfg = PUZZLES[key];
+        const total = cfg.rows * cfg.cols;
+        const pool = ensureRandomPool(key);
+        const daysCount = getUnlockedDaysCount(key);
+        const current = new Set(revealedPieces[key] || []);
+
+        while (current.size < daysCount && current.size < total) {
+          const nextRandom = pool.find((idx) => !current.has(idx));
+          if (nextRandom === undefined) break;
+          current.add(nextRandom);
+        }
+        revealedPieces[key] = Array.from(current);
+      });
+      savePieces();
+    }
+
+    function getAllowedTapQuota(key) {
+      const base = getUnlockedDaysCount(key);
+      const extra = bonusReveals[key] || 0;
+      return base + extra;
+    }
+
+    function updatePuzzleButtons() {
+      const btn2 = document.getElementById("btnPart2");
+      if (!btn2) return;
+      const unlocked = isPuzzleUnlocked("part2");
+      btn2.disabled = !unlocked;
+      btn2.style.opacity = unlocked ? "1" : "0.55";
+      btn2.textContent = unlocked
+        ? "Puzle 2 (30 piezas)"
+        : "Puzle 2 · Bloqueado hasta 01 ENE 00:00";
+
+      const p1Done = (revealedPieces.part1 || []).length;
+      const p1Base = getUnlockedDaysCount("part1");
+      const p1Extra = bonusReveals.part1 || 0;
+      const info = document.getElementById("headerQuotaInfo");
+      if (info) {
+        info.textContent = `Puzle 1: ${p1Done}/16 destapadas · Cupo hoy: ${p1Base}${p1Extra ? ` (+${p1Extra} extra)` : ""}`;
+      }
     }
 
     function renderCalendar() {
       const grid = document.getElementById("calendarGrid");
-      const today = todayISO();
       grid.innerHTML = "";
 
-      DAYS.forEach((item, idx) => {
-        const isUnlocked = today >= item.unlock || unlockedExtra.includes(idx);
+      DAYS.forEach((item) => {
+        const unlocked = isUnlockedAt(item.unlockAt);
         const card = document.createElement("article");
-        card.className = `card ${isUnlocked ? "unlocked" : ""}`;
+        card.className = `card ${unlocked ? "unlocked" : ""}`;
         card.innerHTML = `
           <div class="day">${item.day}</div>
           ${
-            isUnlocked
+            unlocked
               ? `<div class="clue">${item.clue}</div>`
-              : `<div class="locked-msg">Bloqueado hasta ${item.unlock}</div>`
+              : `<div class="locked-msg">Bloqueado hasta ${item.unlockAt.replace("T", " ").slice(0, 16)}</div>`
           }
         `;
         grid.appendChild(card);
       });
     }
 
-    let currentPuzzleKey = null;
-    let currentOrder = [];
-    let selectedIndex = null;
-    let imageFailed = false;
-
-    function preloadImage(src, cb) {
-      const img = new Image();
-      img.onload = () => cb(false);
-      img.onerror = () => cb(true);
-      img.src = src + (src.includes("?") ? "&" : "?") + "v=1";
-    }
-
-    function createShuffledOrder(total) {
-      const arr = Array.from({ length: total }, (_, i) => i);
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      if (arr.every((val, idx) => val === idx) && total > 1) {
-        [arr[0], arr[1]] = [arr[1], arr[0]];
-      }
-      return arr;
+    function savePieces() {
+      localStorage.setItem(STORAGE_PIECES, JSON.stringify(revealedPieces));
     }
 
     function openPuzzle(key) {
+      if (!isPuzzleUnlocked(key)) {
+        alert("El Puzle 2 está bloqueado hasta el 1 de enero de 2027 a las 00:00.");
+        return;
+      }
+
+      syncDailyRandomReveals();
       currentPuzzleKey = key;
       const cfg = PUZZLES[key];
-      const total = cfg.rows * cfg.cols;
 
       document.getElementById("puzzleTitle").textContent = cfg.title;
-      document.getElementById("puzzleHelp").textContent =
-        `${total} piezas · Toca dos piezas para intercambiarlas.`;
       document.getElementById("puzzleStatus").textContent = "";
 
-      selectedIndex = null;
-      currentOrder = createShuffledOrder(total);
+      const board = document.getElementById("puzzleBoard");
+      board.classList.remove("img-error");
+      board.style.backgroundImage = `url("${cfg.image}")`;
 
-      preloadImage(cfg.image, (failed) => {
-        imageFailed = failed;
-        renderBoard();
-      });
+      const probe = new Image();
+      probe.onerror = () => board.classList.add("img-error");
+      probe.src = cfg.image;
 
-      document.getElementById("puzzleModal").classList.add("open");
-    }
-
-    function shuffleCurrentPuzzle() {
-      if (!currentPuzzleKey) return;
-      const cfg = PUZZLES[currentPuzzleKey];
-      currentOrder = createShuffledOrder(cfg.rows * cfg.cols);
-      selectedIndex = null;
-      document.getElementById("puzzleStatus").textContent = "";
       renderBoard();
+      document.getElementById("puzzleModal").classList.add("open");
     }
 
     function closePuzzle() {
       document.getElementById("puzzleModal").classList.remove("open");
-      selectedIndex = null;
+      currentPuzzleKey = null;
+      updatePuzzleButtons();
     }
 
     function renderBoard() {
       const cfg = PUZZLES[currentPuzzleKey];
+      const total = cfg.rows * cfg.cols;
+      const doneList = revealedPieces[currentPuzzleKey] || [];
+      const quota = getAllowedTapQuota(currentPuzzleKey);
+      const canTapMore = doneList.length < quota && doneList.length < total;
       const board = document.getElementById("puzzleBoard");
+
       board.style.gridTemplateColumns = `repeat(${cfg.cols}, 1fr)`;
       board.style.gridTemplateRows = `repeat(${cfg.rows}, 1fr)`;
       board.innerHTML = "";
 
-      currentOrder.forEach((pieceId, slotIdx) => {
-        const tile = document.createElement("div");
-        tile.className = "tile";
-        if (slotIdx === selectedIndex) tile.classList.add("selected");
-
-        const r = Math.floor(pieceId / cfg.cols);
-        const c = pieceId % cfg.cols;
-
-        if (imageFailed) {
-          tile.classList.add("fallback");
-          tile.textContent = pieceId + 1;
-        } else {
-          tile.style.backgroundImage = `url("${cfg.image}")`;
-          tile.style.backgroundSize = `${cfg.cols * 100}% ${cfg.rows * 100}%`;
-          const xPos = cfg.cols > 1 ? (c / (cfg.cols - 1)) * 100 : 0;
-          const yPos = cfg.rows > 1 ? (r / (cfg.rows - 1)) * 100 : 0;
-          tile.style.backgroundPosition = `${xPos}% ${yPos}%`;
+      for (let i = 0; i < total; i++) {
+        const isRevealed = doneList.includes(i);
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = `tile ${isRevealed ? "revealed" : ""} ${!isRevealed && !canTapMore ? "no-turn" : ""}`;
+        tile.textContent = isRevealed ? "" : String(i + 1);
+        tile.setAttribute("aria-label", isRevealed ? `Pieza ${i + 1} destapada` : `Girar pieza ${i + 1}`);
+        if (!isRevealed) {
+          tile.addEventListener("click", () => handleTileTap(i));
         }
-
-        tile.addEventListener("click", () => handleTileClick(slotIdx));
         board.appendChild(tile);
-      });
+      }
+
+      document.getElementById("puzzleHelp").textContent =
+        `Destapadas ${doneList.length}/${total} · Permisos disponibles: ${Math.max(0, quota - doneList.length)}`;
+
+      if (doneList.length === total) {
+        document.getElementById("puzzleStatus").textContent = cfg.reward;
+      }
     }
 
-    function handleTileClick(slotIdx) {
-      if (selectedIndex === null) {
-        selectedIndex = slotIdx;
-        renderBoard();
+    function handleTileTap(pieceIdx) {
+      const key = currentPuzzleKey;
+      const cfg = PUZZLES[key];
+      const total = cfg.rows * cfg.cols;
+      const list = revealedPieces[key] || [];
+      if (list.includes(pieceIdx)) return;
+
+      const quota = getAllowedTapQuota(key);
+      if (list.length >= quota) {
+        document.getElementById("puzzleStatus").textContent =
+          "Ya has usado la pieza de hoy. Pulsa «Solicitar pieza» para pedir permiso extra.";
         return;
       }
 
-      if (selectedIndex === slotIdx) {
-        selectedIndex = null;
-        renderBoard();
-        return;
+      const base = getUnlockedDaysCount(key);
+      if (list.length >= base && (bonusReveals[key] || 0) > 0) {
+        bonusReveals[key] -= 1;
+        localStorage.setItem(STORAGE_BONUS, JSON.stringify(bonusReveals));
       }
 
-      [currentOrder[selectedIndex], currentOrder[slotIdx]] = [
-        currentOrder[slotIdx],
-        currentOrder[selectedIndex]
-      ];
-      selectedIndex = null;
+      list.push(pieceIdx);
+      revealedPieces[key] = list;
+      savePieces();
       renderBoard();
-      checkWin();
+      updatePuzzleButtons();
+
+      if (list.length === total) {
+        document.getElementById("puzzleStatus").textContent = cfg.reward;
+      }
     }
 
-    function checkWin() {
-      const solved = currentOrder.every((val, idx) => val === idx);
-      if (!solved) return;
-
+    function requestExtraPiece() {
+      if (!currentPuzzleKey) return;
       const cfg = PUZZLES[currentPuzzleKey];
-      document.getElementById("puzzleStatus").textContent = cfg.reward;
+      const total = cfg.rows * cfg.cols;
+      const done = revealedPieces[currentPuzzleKey] || [];
+      let nextPiece = null;
+      for (let i = 0; i < total; i++) {
+        if (!done.includes(i)) {
+          nextPiece = i + 1;
+          break;
+        }
+      }
+      const msg = nextPiece
+        ? `Hola, me he portado bien 😇 ¿Me das permiso para girar otra pieza (ej. ${nextPiece}) de "${cfg.title}"?`
+        : `¡Ya he destapado todas las piezas de "${cfg.title}"!`;
 
-      const targetIndices = currentPuzzleKey === "part1" ? [0, 1, 2, 3] : [4, 5];
-      targetIndices.forEach((i) => {
-        if (!unlockedExtra.includes(i)) unlockedExtra.push(i);
-      });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(unlockedExtra));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).catch(() => {});
+      }
+      document.getElementById("puzzleStatus").textContent = `Copiado: ${msg}`;
+    }
+
+    /* Modo editor / Control Carmen */
+    function openAdminModal() {
+      document.getElementById("adminModal").classList.add("open");
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.remove("open");
+    }
+
+    function unlockAdmin() {
+      const pin = document.getElementById("adminPin").value.trim();
+      if (pin !== ADMIN_PIN) {
+        alert("Contraseña incorrecta.");
+        return;
+      }
+      document.getElementById("adminControls").style.display = "flex";
+      updateOverrideButtonText();
+      updateAdminBonusLabel();
+      renderAdminChecklist();
+      populateClueEditor();
+    }
+
+    function updateOverrideButtonText() {
+      const btn = document.getElementById("overrideBtn");
+      btn.textContent = overridePart2
+        ? "Puzle 2: FORZADO ABIERTO (pulsar para bloquear hasta 01 ENE)"
+        : "Puzle 2: BLOQUEADO hasta 01 ENE (pulsar para abrir ya)";
+    }
+
+    function toggleOverridePart2() {
+      overridePart2 = !overridePart2;
+      localStorage.setItem(STORAGE_OVERRIDE, JSON.stringify(overridePart2));
+      syncDailyRandomReveals();
+      updatePuzzleButtons();
+      updateOverrideButtonText();
+    }
+
+    function grantBonusPiece() {
+      bonusReveals[adminPuzzleKey] = (bonusReveals[adminPuzzleKey] || 0) + 1;
+      localStorage.setItem(STORAGE_BONUS, JSON.stringify(bonusReveals));
+      updateAdminBonusLabel();
+      updatePuzzleButtons();
+      if (currentPuzzleKey === adminPuzzleKey) renderBoard();
+    }
+
+    function resetBonusPieces() {
+      bonusReveals[adminPuzzleKey] = 0;
+      localStorage.setItem(STORAGE_BONUS, JSON.stringify(bonusReveals));
+      updateAdminBonusLabel();
+      updatePuzzleButtons();
+      if (currentPuzzleKey === adminPuzzleKey) renderBoard();
+    }
+
+    function updateAdminBonusLabel() {
+      const el = document.getElementById("adminBonusInfo");
+      if (!el) return;
+      const label = adminPuzzleKey === "part1" ? "Puzle 1" : "Puzle 2";
+      el.textContent = `Permisos extra activos en ${label}: ${bonusReveals[adminPuzzleKey] || 0}`;
+    }
+
+    function switchAdminPuzzle(key) {
+      adminPuzzleKey = key;
+      updateAdminBonusLabel();
+      renderAdminChecklist();
+    }
+
+    function renderAdminChecklist() {
+      const cfg = PUZZLES[adminPuzzleKey];
+      const total = cfg.rows * cfg.cols;
+      const done = revealedPieces[adminPuzzleKey] || [];
+      const box = document.getElementById("pieceChecklist");
+      box.innerHTML = "";
+
+      for (let i = 0; i < total; i++) {
+        const active = done.includes(i);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = active ? `✓${i + 1}` : `${i + 1}`;
+        b.style.padding = "7px 4px";
+        b.style.fontSize = "0.8rem";
+        b.style.borderColor = active ? "#2ea043" : "#484f58";
+        b.onclick = () => {
+          const arr = revealedPieces[adminPuzzleKey] || [];
+          const idx = arr.indexOf(i);
+          if (idx >= 0) arr.splice(idx, 1);
+          else arr.push(i);
+          revealedPieces[adminPuzzleKey] = arr;
+          savePieces();
+          renderAdminChecklist();
+          updatePuzzleButtons();
+          if (currentPuzzleKey === adminPuzzleKey) renderBoard();
+        };
+        box.appendChild(b);
+      }
+    }
+
+    function revealAllCurrentAdmin() {
+      const cfg = PUZZLES[adminPuzzleKey];
+      const total = cfg.rows * cfg.cols;
+      revealedPieces[adminPuzzleKey] = Array.from({ length: total }, (_, i) => i);
+      savePieces();
+      renderAdminChecklist();
+      updatePuzzleButtons();
+      if (currentPuzzleKey === adminPuzzleKey) renderBoard();
+    }
+
+    function resetCurrentAdmin() {
+      revealedPieces[adminPuzzleKey] = [];
+      savePieces();
+      renderAdminChecklist();
+      updatePuzzleButtons();
+      if (currentPuzzleKey === adminPuzzleKey) renderBoard();
+    }
+
+    function populateClueEditor() {
+      const sel = document.getElementById("clueDaySelect");
+      if (!sel) return;
+      sel.innerHTML = DAYS.map((d, i) => `<option value="${i}">${d.day}</option>`).join("");
+      loadClueIntoEditor();
+    }
+
+    function loadClueIntoEditor() {
+      const sel = document.getElementById("clueDaySelect");
+      const inp = document.getElementById("clueEditorInput");
+      if (!sel || !inp) return;
+      inp.value = DAYS[Number(sel.value)].clue;
+    }
+
+    function saveClueEdit() {
+      const sel = document.getElementById("clueDaySelect");
+      const inp = document.getElementById("clueEditorInput");
+      const idx = Number(sel.value);
+      DAYS[idx].clue = inp.value.trim();
+      localStorage.setItem(STORAGE_CLUES, JSON.stringify(DAYS));
       renderCalendar();
     }
 
+    function restoreDefaultClues() {
+      DAYS = DEFAULT_DAYS.map((d) => ({ ...d }));
+      localStorage.removeItem(STORAGE_CLUES);
+      renderCalendar();
+      loadClueIntoEditor();
+    }
+
+    /* Enlace para WhatsApp */
+    function encodeBase64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeBase64Url(b64) {
+      const norm = b64.replace(/-/g, "+").replace(/_/g, "/");
+      const pad = norm.length % 4 ? "=".repeat(4 - (norm.length % 4)) : "";
+      const bin = atob(norm + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function buildWhatsAppShareUrl() {
+      const payload = {
+        p: revealedPieces,
+        r: randomPool,
+        o: overridePart2 ? 1 : 0,
+        b: bonusReveals,
+        c: DAYS.map((d) => d.clue)
+      };
+      const encoded = encodeBase64Url(JSON.stringify(payload));
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      return `${baseUrl}?cfg=${encoded}`;
+    }
+
+    async function copyWhatsAppLink() {
+      const url = buildWhatsAppShareUrl();
+      const out = document.getElementById("shareLinkOutput");
+      if (out) out.value = url;
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+        }
+        alert("Enlace copiado. Pégalo directo en WhatsApp.");
+      } catch {
+        alert("Enlace generado abajo: mantén pulsado para copiarlo.");
+      }
+    }
+
+    function applyStateFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const cfg = params.get("cfg");
+      if (!cfg) return;
+
+      try {
+        const data = JSON.parse(decodeBase64Url(cfg));
+        if (data.p && typeof data.p === "object") {
+          revealedPieces = {
+            part1: Array.isArray(data.p.part1) ? data.p.part1 : [],
+            part2: Array.isArray(data.p.part2) ? data.p.part2 : []
+          };
+          savePieces();
+        }
+        if (data.r && typeof data.r === "object") {
+          randomPool = {
+            part1: Array.isArray(data.r.part1) ? data.r.part1 : [],
+            part2: Array.isArray(data.r.part2) ? data.r.part2 : []
+          };
+          localStorage.setItem(STORAGE_DAILY_POOL, JSON.stringify(randomPool));
+        }
+        if (typeof data.o !== "undefined") {
+          overridePart2 = Boolean(data.o);
+          localStorage.setItem(STORAGE_OVERRIDE, JSON.stringify(overridePart2));
+        }
+        if (data.b && typeof data.b === "object") {
+          bonusReveals = {
+            part1: Number(data.b.part1) || 0,
+            part2: Number(data.b.part2) || 0
+          };
+          localStorage.setItem(STORAGE_BONUS, JSON.stringify(bonusReveals));
+        }
+        if (Array.isArray(data.c)) {
+          DAYS = DAYS.map((d, i) => ({ ...d, clue: typeof data.c[i] === "string" ? data.c[i] : d.clue }));
+          localStorage.setItem(STORAGE_CLUES, JSON.stringify(DAYS));
+        }
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } catch {
+        // Si el enlace viene cortado, se ignora sin romper la web
+      }
+    }
+
+    applyStateFromUrl();
+    ensureRandomPool("part1");
+    ensureRandomPool("part2");
+    syncDailyRandomReveals();
     renderCalendar();
+    updatePuzzleButtons();
   </script>
 </body>
 </html>
+
 
