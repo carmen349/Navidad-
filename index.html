@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Pistas • Carmen</title>
+  <style>
+    :root {
+      --bg-color: #0d1117;
+      --card-bg: #161b22;
+      --card-unlocked: #1c2128;
+      --border-accent: #d4af37;
+      --text-main: #f0f6fc;
+      --text-muted: #8b949e;
+      --gold-dark: #b89228;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 16px;
+      max-width: 720px;
+      margin: 0 auto;
+      line-height: 1.45;
+    }
+
+    header {
+      text-align: center;
+      padding: 18px 12px 20px;
+      border-bottom: 1px solid #30363d;
+      margin-bottom: 16px;
+    }
+
+    h1 { font-size: 1.45rem; color: var(--border-accent); margin-bottom: 6px; }
+    .subtitle { color: var(--text-muted); font-size: 0.92rem; }
+
+    .puzzles-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .admin-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .quota-pill { font-size: 0.84rem; color: var(--text-muted); }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border-accent);
+      background: #1f242c;
+      color: var(--text-main);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    button:hover:not(:disabled) { background: #2b313b; }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { cursor: not-allowed; }
+    button.primary { background: var(--border-accent); color: #0d1117; border-color: var(--border-accent); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    .card { background: var(--card-bg); border: 1px solid #30363d; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .card.unlocked { background: var(--card-unlocked); border-color: var(--gold-dark); }
+    .day { font-size: 0.85rem; font-weight: 700; color: var(--border-accent); letter-spacing: 0.04em; }
+    .clue { font-size: 0.9rem; color: var(--text-main); min-height: 44px; }
+    .locked-msg { color: var(--text-muted); font-size: 0.84rem; font-style: italic; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-accent);
+      border-radius: 14px;
+      padding: 16px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .modal-title { font-size: 1.05rem; font-weight: 700; color: var(--border-accent); }
+    .close-btn { padding: 6px 10px; border-radius: 8px; border-color: #484f58; background: #0d1117; font-size: 0.85rem; }
+    .modal-help { font-size: 0.86rem; color: var(--text-muted); margin-bottom: 12px; }
+
+    .board {
+      position: relative;
+      display: grid;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 2px solid var(--border-accent);
+      border-radius: 8px;
+      overflow: hidden;
+      background-color: #0d1117;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .tile {
+      position: relative;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background-color: #0d1117;
+      overflow: hidden;
+    }
+
+    .tile-cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #0d1117;
+      opacity: 1;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 0;
+      color: #d4af37;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .tile-cover.no-turn { background-color: #0d1117; opacity: 1; color: rgba(212, 175, 55, 0.72); }
+    .tile.revealed .tile-cover { display: none; }
+
+    .board.img-error::after {
+      content: "No se pudo cargar la imagen local del puzle";
+      position: absolute;
+      inset: auto 10px 10px 10px;
+      background: #0d1117;
+      color: #f85149;
+      border: 1px solid #f85149;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.82rem;
+      text-align: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .modal-footer { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .status { margin-top: 10px; font-size: 0.88rem; font-weight: 600; color: #56d364; min-height: 20px; word-break: break-word; }
+    .admin-section { display: none; flex-direction: column; gap: 10px; }
+    .piece-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .editor-box { border-top: 1px solid #30363d; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+    select, textarea, input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #484f58;
+      background: #0d1117;
+      color: #f0f6fc;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Calendario de Pistas</h1>
+    <p class="subtitle">Desbloqueo diario a las 00:00 · 1 pieza aleatoria por día · Más piezas que días.</p>
+  </header>
+
+  <section class="puzzles-bar">
+    <button type="button" onclick="openPuzzle('part1')">Puzle 1 (16 piezas)</button>
+    <button type="button" id="btnPart2" onclick="openPuzzle('part2')">Puzle 2 (30 piezas)</button>
+  </section>
+
+  <div class="admin-row">
+    <span class="quota-pill" id="headerQuotaInfo"></span>
+    <button type="button" class="close-btn" onclick="openAdminModal()">Modo editor</button>
+  </div>
+
+  <main class="grid" id="calendarGrid"></main>
+
+  <div class="modal-backdrop" id="puzzleModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="puzzleTitle">Puzle</div>
+        <button type="button" class="close-btn" onclick="closePuzzle()">✕</button>
+      </div>
+      <p class="modal-help" id="puzzleHelp"></p>
+      <div class="board" id="puzzleBoard"></div>
+      <div class="status" id="puzzleStatus"></div>
+      <div class="modal-footer">
+        <button type="button" class="primary" onclick="requestExtraPiece()">Solicitar pieza</button>
+        <button type="button" onclick="closePuzzle()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="adminModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Modo editor • Carmen</div>
+        <button type="button" class="close-btn" onclick="closeAdminModal()">✕</button>
+      </div>
+      <p class="modal-help">
+        Introduce la contraseña para dar permiso de pieza extra, abrir el Puzle 2 antes del 1 de enero, editar pistas o generar enlace para WhatsApp.
+      </p>
+
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <input id="adminPin" type="password" placeholder="Contraseña" />
+        <button type="button" class="primary" onclick="unlockAdmin()">Entrar</button>
+      </div>
+
+      <div class="admin-section" id="adminControls">
+        <button type="button" id="overrideBtn" onclick="toggleOverridePart2()"></button>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="primary" onclick="grantBonusPiece()">Dar permiso +1 pieza</button>
+          <button type="button" onclick="resetBonusPieces()">Quitar extras</button>
+        </div>
+        <div class="modal-help" id="adminBonusInfo" style="margin:0;"></div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" onclick="switchAdminPuzzle('part1')">Piezas Puzle 1</button>
+          <button type="button" onclick="switchAdminPuzzle('part2')">Piezas Puzle 2</button>
+          <button type="button" onclick="revealAllCurrentAdmin()">Destapar todas</button>
+          <button type="button" onclick="resetCurrentAdmin()">Tapar
